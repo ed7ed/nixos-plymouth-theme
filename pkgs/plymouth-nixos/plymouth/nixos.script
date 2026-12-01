@@ -4,7 +4,32 @@
 Window.SetBackgroundTopColor(0, 0, 0);
 Window.SetBackgroundBottomColor(0, 0, 0);
 
+global.scale = 1.0;
+global.text_font = "";
+global.fg_r = 1;
+global.fg_g = 1;
+global.fg_b = 1;
+
+fun render_text(text)
+  {
+    if (global.text_font != "")
+      return Image.Text(text, global.fg_r, global.fg_g, global.fg_b, 1, global.text_font);
+    return Image.Text(text, global.fg_r, global.fg_g, global.fg_b);
+  }
+
 logo.image = Image("logo.png");
+if (global.scale != 1.0)
+  {
+    logo_w = Math.Int(logo.image.GetWidth() * global.scale + 0.5);
+    logo_h = Math.Int(logo.image.GetHeight() * global.scale + 0.5);
+    max_w = Window.GetWidth() - Math.Int(80 * global.scale + 0.5);
+    if (max_w > 0 && logo_w > max_w)
+      {
+        logo_h = Math.Int(logo_h * max_w / logo_w + 0.5);
+        logo_w = max_w;
+      }
+    logo.image = logo.image.Scale(logo_w, logo_h);
+  }
 logo.sprite = Sprite(logo.image);
 logo.sprite.SetX (Window.GetWidth()  / 2 - logo.image.GetWidth()  / 2);
 logo.sprite.SetY (Window.GetHeight() / 2 - logo.image.GetHeight() / 2);
@@ -60,7 +85,7 @@ fun update_progress_bar(progress)
         global.max_progress = progress;
 
         percent = Math.Int(progress * 100);
-        progress_text.image = Image.Text(percent + "%", 1, 1, 1);
+        progress_text.image = render_text(percent + "%");
         progress_text.sprite.SetImage(progress_text.image);
         progress_text.x = Window.GetWidth() / 2 - progress_text.image.GetWidth() / 2;
         progress_text.y = global.prompt_y;
@@ -109,11 +134,11 @@ fun stop_fake_progress()
 
 #----------------------------------------- Dialogue --------------------------------
 
-global.prompt_y = logo.sprite.GetY() + logo.image.GetHeight() + 40;
+global.prompt_y = logo.sprite.GetY() + logo.image.GetHeight() + Math.Int(40 * global.scale + 0.5);
 
-bullet.image = Image.Text("*", 1, 1, 1);
+bullet.image = render_text("*");
 
-password_prompt.image = Image.Text("Enter Password", 1, 1, 1);
+password_prompt.image = render_text("Enter Password");
 password_prompt.sprite = Sprite(password_prompt.image);
 password_prompt.x = Window.GetWidth() / 2 - password_prompt.image.GetWidth() / 2;
 password_prompt.y = global.prompt_y;
@@ -161,9 +186,12 @@ fun display_password_callback (prompt, bullets)
     if (bullets_to_show > max_bullets)
       bullets_to_show = max_bullets;
 
+    bullet_w = Math.Int(7 * global.scale + 0.5);
+    bullet_gap = Math.Int(5 * global.scale + 0.5);
+
     total_width = 0;
     if (bullets_to_show > 0)
-      total_width = bullets_to_show * 7 + (bullets_to_show - 1) * 5;
+      total_width = bullets_to_show * bullet_w + (bullets_to_show - 1) * bullet_gap;
 
     start_x = Window.GetWidth() / 2 - total_width / 2;
 
@@ -173,7 +201,7 @@ fun display_password_callback (prompt, bullets)
           {
             bullet.sprites[index] = Sprite(bullet.image);
           }
-        bullet.x = start_x + index * (7 + 5);
+        bullet.x = start_x + index * (bullet_w + bullet_gap);
         bullet.y = global.prompt_y;
         bullet.sprites[index].SetPosition(bullet.x, bullet.y, 10002);
         bullet.sprites[index].SetOpacity(1);
@@ -212,11 +240,12 @@ Plymouth.SetQuitFunction(quit_callback);
 #----------------------------------------- Message --------------------------------
 
 message_sprite = Sprite();
-message_sprite.SetPosition(10, 10, 10000);
+msg_pos = Math.Int(10 * global.scale + 0.5);
+message_sprite.SetPosition(msg_pos, msg_pos, 10000);
 
 fun display_message_callback (text)
 {
-  my_image = Image.Text(text, 1, 1, 1);
+  my_image = render_text(text);
   message_sprite.SetImage(my_image);
 }
 
