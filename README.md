@@ -82,6 +82,7 @@ NixOS plymouth theme. Supports both: the password and no password flows.
           backgroundColor = "cbaa4b"; # Indian Gold
           textColor = "000000"; # Black
           logo = ./path_to_logo.png;
+          scale = 1.6;
         })
       ];
     };
@@ -98,6 +99,26 @@ NixOS plymouth theme. Supports both: the password and no password flows.
 ![nixos-plymouth-theme2.png](./screenshots/nixos-plymouth-theme2.png)
 
 ![nixos-plymouth-theme3.png](./screenshots/nixos-plymouth-theme3.png)
+
+
+
+# Misc
+
+## How to take screenshots
+
+In order to run plymouth when the system is already loaded (e.g. from WM), you need to start `plymouthd` first, then load plymouth itself:
+
+
+```bash
+# Grant root access to the current xwayland display (optionally).
+xhost +si:localuser:root
+
+sudo plymouthd --no-daemon --debug
+sudo plymouth show-splash
+
+# For password prompt.
+sudo plymouth ask-for-password --prompt "Enter Password:"
+```
 
 
 
